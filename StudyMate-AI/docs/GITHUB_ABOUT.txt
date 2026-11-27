@@ -1,0 +1,11 @@
+StudyMate AI - GitHub Repository Settings
+Date: November 5, 2026
+
+About Description (paste into GitHub "About" field):
+A local-first, distraction-free academic study utility powered by Google Gemini API. Transforms lecture notes into 6-section academic summaries, generates 4-option active recall practice quizzes, refines student draft answers, and explains complex concepts across learning depths.
+
+Website:
+https://studymate.ai
+
+Topics (paste into GitHub "Topics" field):
+academic-study-assistant, gemini-api, fastapi, react, tailwindcss, vite, active-recall, study-tools, educational-technology, pydantic, python3
