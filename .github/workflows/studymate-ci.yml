@@ -1,0 +1,76 @@
+name: StudyMate AI CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "StudyMate-AI/**"
+      - ".github/workflows/studymate-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "StudyMate-AI/**"
+      - ".github/workflows/studymate-ci.yml"
+
+jobs:
+  backend-tests:
+    name: StudyMate Backend Test Suite (Pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: StudyMate-AI/backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: StudyMate-AI/backend/requirements.txt
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Pytest test suite
+        run: pytest -v
+
+      - name: Run Backend Smoke Tests
+        run: |
+          chmod +x scripts/smoke.sh
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 &
+          UVICORN_PID=$!
+          sleep 3
+          bash scripts/smoke.sh
+          kill $UVICORN_PID || true
+
+  frontend-build:
+    name: StudyMate Frontend Build & Audit
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: StudyMate-AI/frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+          cache-dependency-path: StudyMate-AI/frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run Production Build
+        run: npm run build
+
+      - name: Run Dependency Audit
+        run: npm audit --audit-level=high
